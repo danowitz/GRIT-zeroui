@@ -211,8 +211,6 @@ function NetworkButton({ network, refreshVersion = 0 }) {
         className={classes.supportActions}
         aria-label="Remote Support actions"
       >
-        {supportButton("connect", "Connect")}
-        {supportButton("disconnect", "Disconnect")}
         {supportButton("ssh", "SSH to Hub")}
         {supportButton("open-hub", "Open Hub")}
         {supportStatus && (
