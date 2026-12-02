@@ -190,15 +190,7 @@ function NetworkButton({ network, refreshVersion = 0 }) {
         <div className={`${classes.detail} ${classes.hubDetail}`}>
           <Typography className={classes.label}>{t("hubIpAddress")}</Typography>
           <div className={classes.copyValue}>
-            <a
-              className={classes.hubIp}
-              href={`http://${hubIp}`}
-              target="_blank"
-              rel="noreferrer"
-              aria-label={t("openHub", { ip: hubIp })}
-            >
-              {hubIp}
-            </a>
+            <Typography className={classes.hubIp}>{hubIp}</Typography>
             {copyButton(hubIp, t("copyHubIp"))}
           </div>
         </div>
@@ -221,8 +213,8 @@ function NetworkButton({ network, refreshVersion = 0 }) {
       >
         {supportButton("connect", "Connect")}
         {supportButton("disconnect", "Disconnect")}
-        {supportButton("ssh", "SSH to Hub", !hubIp)}
-        {supportButton("open-hub", "Open Hub", !hubIp)}
+        {supportButton("ssh", "SSH to Hub")}
+        {supportButton("open-hub", "Open Hub")}
         {supportStatus && (
           <Typography className={classes.supportStatus}>
             {supportStatus}
