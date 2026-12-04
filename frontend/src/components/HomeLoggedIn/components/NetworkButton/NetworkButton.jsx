@@ -190,7 +190,15 @@ function NetworkButton({ network, refreshVersion = 0 }) {
         <div className={`${classes.detail} ${classes.hubDetail}`}>
           <Typography className={classes.label}>{t("hubIpAddress")}</Typography>
           <div className={classes.copyValue}>
-            <Typography className={classes.hubIp}>{hubIp}</Typography>
+            <a
+              className={classes.hubIp}
+              href={`http://${hubIp}`}
+              target="_blank"
+              rel="noreferrer"
+              aria-label={t("openHub", { ip: hubIp })}
+            >
+              {hubIp}
+            </a>
             {copyButton(hubIp, t("copyHubIp"))}
           </div>
         </div>
