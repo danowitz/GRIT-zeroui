@@ -16,22 +16,8 @@ import { getCIDRAddress } from "utils/IP";
 import { findHubIp } from "utils/NetworkList.mjs";
 // @ts-ignore Vite consumes this explicitly ESM utility; Node tests import it directly.
 import { requestRemoteSupport } from "utils/RemoteSupport.mjs";
-
-async function copyText(value) {
-  if (navigator.clipboard?.writeText) {
-    await navigator.clipboard.writeText(value);
-    return;
-  }
-
-  const textarea = document.createElement("textarea");
-  textarea.value = value;
-  textarea.style.position = "fixed";
-  textarea.style.opacity = "0";
-  document.body.appendChild(textarea);
-  textarea.select();
-  document.execCommand("copy");
-  textarea.remove();
-}
+// @ts-ignore Vite consumes this explicitly ESM utility; Node tests import it directly.
+import { copyText } from "utils/Clipboard.mjs";
 
 function NetworkButton({ network, refreshVersion = 0 }) {
   const classes = useStyles();
@@ -40,6 +26,9 @@ function NetworkButton({ network, refreshVersion = 0 }) {
   const [hubIp, setHubIp] = useState(/** @type {string | null} */ (null));
   const [shouldLoadHubIp, setShouldLoadHubIp] = useState(false);
   const [copiedValue, setCopiedValue] = useState("");
+  const [manualValue, setManualValue] = useState("");
+  const copyTimer = useRef(0);
+  useEffect(() => () => window.clearTimeout(copyTimer.current), []);
   const [supportStatus, setSupportStatus] = useState("");
   const pool = network.config?.ipAssignmentPools?.[0];
   const cidr = pool && getCIDRAddress(pool.ipRangeStart, pool.ipRangeEnd);
@@ -101,9 +90,16 @@ function NetworkButton({ network, refreshVersion = 0 }) {
   const handleCopy = (value) => async (event) => {
     event.preventDefault();
     event.stopPropagation();
-    await copyText(value);
+    const copied = await copyText(value);
+    window.clearTimeout(copyTimer.current);
+    if (!copied) {
+      setCopiedValue("");
+      setManualValue(value);
+      return;
+    }
+    setManualValue("");
     setCopiedValue(value);
-    window.setTimeout(() => setCopiedValue(""), 1500);
+    copyTimer.current = window.setTimeout(() => setCopiedValue(""), 1500);
   };
 
   const copyButton = (value, label) => (
@@ -221,6 +217,18 @@ function NetworkButton({ network, refreshVersion = 0 }) {
       >
         {supportButton("ssh", "SSH to Hub")}
         {supportButton("open-hub", "Open Hub")}
+        {manualValue && (
+          <label className={classes.supportStatus}>
+            {t("copyManually")}{" "}
+            <input
+              readOnly
+              autoFocus
+              value={manualValue}
+              onFocus={(event) => event.target.select()}
+              onBlur={() => setManualValue("")}
+            />
+          </label>
+        )}
         {supportStatus && (
           <Typography className={classes.supportStatus}>
             {supportStatus}

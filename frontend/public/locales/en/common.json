@@ -26,6 +26,7 @@
   "copyNetworkId": "Copy network ID",
   "copyHubIp": "Copy Hub IP address",
   "copied": "Copied",
+  "copyManually": "Automatic copy failed. Copy the selected text manually.",
   "openHub": "Open Hub at {{ip}}",
   "refreshHubIps": "Refresh Hub IPs",
   "notAssigned": "Not assigned",
